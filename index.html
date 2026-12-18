@@ -102,5 +102,66 @@
     </div>
 
     <script type="module" src="js/main.js"></script>
+    <!-- 背景音乐开始 -->
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+<button id="bgm-btn" style="
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.75);
+  background: rgba(10, 15, 30, 0.75);
+  color: #f5d77f;
+  font-size: 13px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+">🎵 播放音乐</button>
+<script>
+  (function () {
+    const audio = document.getElementById('bgm');
+    const btn = document.getElementById('bgm-btn');
+    let started = false;
+
+    function updateBtn() {
+      btn.textContent = audio.paused ? '🔇 音乐已停' : '🎵 音乐播放中';
+    }
+
+    function tryPlay() {
+      audio.play().then(() => {
+        started = true;
+        updateBtn();
+      }).catch(() => {});
+    }
+
+    function removeAutoPlay() {
+      window.removeEventListener('pointerdown', onFirstInteract);
+      window.removeEventListener('keydown', onFirstInteract);
+    }
+
+    function onFirstInteract(e) {
+      if (e.target === btn) return;
+      if (!started && audio.paused) tryPlay();
+      removeAutoPlay();
+    }
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeAutoPlay();
+      if (audio.paused) {
+        tryPlay();
+      } else {
+        audio.pause();
+        updateBtn();
+      }
+    });
+
+    window.addEventListener('pointerdown', onFirstInteract);
+    window.addEventListener('keydown', onFirstInteract);
+    tryPlay();
+  })();
+</script>
+<!-- 背景音乐结束 -->
 </body>
 </html>
